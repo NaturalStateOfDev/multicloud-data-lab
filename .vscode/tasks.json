@@ -1,0 +1,19 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Docker: Build Dev Container (with cache)",
+            "type": "shell",
+            "command": "docker build -f .devcontainer/Dockerfile --progress=plain --build-arg TERRAFORM_VERSION=1.14.0-rc1 --build-arg PYTHON_VERSION=3.11 --build-arg HOST_UID=$(id -u) --build-arg HOST_GID=$(id -g) -t databricks-agenticai:dev .",
+            "group": "build",
+            "problemMatcher": []
+        },
+        {
+            "label": "Docker: Build Dev Container (no cache)",
+            "type": "shell",
+            "command": "docker build -f .devcontainer/Dockerfile --no-cache --progress=plain --build-arg TERRAFORM_VERSION=1.14.0-rc1 --build-arg PYTHON_VERSION=3.11 --build-arg HOST_UID=$(id -u) --build-arg HOST_GID=$(id -g) -t databricks-agenticai:dev .",
+            "group": "build",
+            "problemMatcher": []
+        }
+    ]
+}

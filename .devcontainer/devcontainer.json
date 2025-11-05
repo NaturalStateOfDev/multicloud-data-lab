@@ -1,0 +1,47 @@
+{
+  // Devcontainer configuration for databricks_agenticai
+  "name": "databricks_agenticai - dev",
+  "dockerFile": "Dockerfile",
+  "context": "..",
+  "workspaceFolder": "/work",
+
+  // ensure the host workspace is mounted into /work inside the container
+  "workspaceMount": "source=${localWorkspaceFolder},target=/work,type=bind,consistency=cached",
+
+  // optional additional mounts
+  "mounts": [],
+
+  "build": {
+    "args": {
+      "TERRAFORM_VERSION": "1.14.0-rc1",
+      "AZ_CLI_VERSION": "latest",
+      "PYTHON_VERSION": "3.11",
+      "HOST_UID": "1000",
+      "HOST_GID": "1000"
+    }
+  },
+  "runArgs": [
+    "-v", "${env:HOME}/.ssh:/home/vscode/.ssh:ro"
+  ],
+  "remoteUser": "vscode",
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "terminal.integrated.shell.linux": "/bin/bash",
+        "telemetry.telemetryLevel": "off"
+      },
+      "extensions": [
+        "HashiCorp.terraform",
+        "ms-azuretools.vscode-azurecli",
+        "ms-python.python",
+        "ms-azuretools.vscode-docker"
+      ]
+    }
+  },
+  "postCreateCommand": "bash .devcontainer/scripts/setup-gitconfig.sh || true && bash .devcontainer/verify.sh --setup",
+  "postStartCommand": "bash -lc 'echo \"Quick checks (az, terraform, python, databricks, git):\"; az --version || true; terraform version || true; python3 --version || true; databricks -v || true; git --version || true'",
+  "forwardPorts": [8888, 4040],
+  "remoteEnv": {
+    "TF_PLUGIN_CACHE_DIR": "/work/.terraform.d/plugin-cache"
+  }
+}
