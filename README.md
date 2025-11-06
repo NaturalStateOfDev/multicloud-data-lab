@@ -1,8 +1,8 @@
 # Summary
-Databricks AgenticAI provides end-to-end Databricks pipelines that populate a data lake using the medallion (bronze/silver/gold) architecture. It ingests diverse sources across Azure (with planned AWS/GCP support), demonstrates Delta-based staging, transformation, and serving layers, and includes CI-friendly pipeline patterns plus reproducible infrastructure examples for building and validating scalable data engineering workflows.
+`muticloud-data-lab` demonstrates domain knowledge for end-to-end and partial pipelines across a variety of technologies. The goal is to populate a sample data lake using the medallion (bronze/silver/gold) architecture. It ingests diverse sources across Azure (with planned AWS/GCP support), demonstrates Delta-based staging, transformation, and serving layers, and includes CI-friendly pipeline patterns plus reproducible infrastructure examples for building and validating scalable data engineering workflows.
 
 # Agentic AI/LLM Prompting
-For demonstration purposes, in this repository, you'll find some example prompts used to generate this repository. Generally, there will be a pre-prompt, that instructs the LLM to craft a better prompt with certain considerations. The output of this will be the prompt used to generate the codefiles. This is to take advantage of recent enchancements in the GPT-5 models around meta-prompting.
+For demonstration purposes, in this repository, you'll find some example prompts used to generate this repository. Generally, there will be a pre-prompt, that instructs the LLM to craft a better prompt. This takes advantage of recent enchancements in the GPT-5 models around meta-prompting, delivering a much better response.
 
 # Development
 
