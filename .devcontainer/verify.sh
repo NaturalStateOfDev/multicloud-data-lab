@@ -30,7 +30,7 @@ function verify() {
   echo "az: " && az --version | head -n1 || echo "az missing"
   echo "terraform: " && terraform version || echo "terraform missing"
   echo "python: " && python3 --version || echo "python missing"
-  echo "databricks-cli: " && databricks -v || echo "databricks-cli not installed"
+  echo "databricks-cli: " && databricks --version || echo "databricks-cli not installed"
   echo "git: " && git --version || echo "git missing"
 
   echo "\n2) Terraform init smoke test (infra/example)"
@@ -44,6 +44,25 @@ function verify() {
   echo "\n3) TF plugin cache check"
   echo "TF_PLUGIN_CACHE_DIR=$TF_PLUGIN_CACHE_DIR"
   ls -la "$TF_PLUGIN_CACHE_DIR" || echo "TF plugin cache dir missing or empty"
+
+  echo "\n4) Git config sanity check"
+  user_name="$(git config --global --get user.name || true)"
+  user_email="$(git config --global --get user.email || true)"
+  if git config --global --get url."git@github.com:".insteadOf >/dev/null 2>&1; then
+    echo "GitHub https remotes will use SSH (url.insteadOf configured)"
+  else
+    echo "WARNING: GitHub https remotes not rewritten to SSH; configure credentials before pushing"
+  fi
+  if [ -n "$user_name" ]; then
+    echo "user.name: $user_name"
+  else
+    echo "user.name not set"
+  fi
+  if [ -n "$user_email" ]; then
+    echo "user.email: $user_email"
+  else
+    echo "user.email not set"
+  fi
 
   echo "\nAll checks completed"
 }

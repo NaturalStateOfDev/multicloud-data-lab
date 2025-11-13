@@ -13,7 +13,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 # install basic utilities, unzip for terraform, gnupg for MS repo
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-    ca-certificates curl gnupg unzip lsb-release apt-transport-https git build-essential \
+    ca-certificates curl gnupg unzip lsb-release apt-transport-https git build-essential openssh-client \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Terraform with verification

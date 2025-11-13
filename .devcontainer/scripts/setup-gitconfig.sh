@@ -1,41 +1,35 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Create a user-level git config inside the container from environment variables
-# This runs at post-create time (as the `vscode` user) and avoids mounting
-# host ~/.gitconfig into the container.
+# Configure a user-level git config inside the container (runs as `vscode`)
+# without relying on the host ~/.gitconfig. This keeps the container setup
+# self-contained while still allowing GitHub access via SSH.
 
 : "${HOME:?HOME not set}"
 
-GITCONFIG_PATH="$HOME/.gitconfig"
+echo "Configuring git in ${HOME}"
 
-if [ -f "$GITCONFIG_PATH" ]; then
-  echo ".$(basename "$GITCONFIG_PATH") already exists, skipping creation"
-  exit 0
+# Configure identity when provided via env vars (optional but recommended)
+if [ -n "${GIT_USER_NAME:-}" ]; then
+  git config --global user.name "${GIT_USER_NAME}"
+  echo "Configured git user.name from GIT_USER_NAME"
 fi
 
-if [ -z "${GIT_USER_NAME:-}" ] || [ -z "${GIT_USER_EMAIL:-}" ]; then
-  echo "GIT_USER_NAME and/or GIT_USER_EMAIL not set; skipping gitconfig creation"
-  echo "To create one, set these env vars on your host and map them into the container (see README)"
-  exit 0
+if [ -n "${GIT_USER_EMAIL:-}" ]; then
+  git config --global user.email "${GIT_USER_EMAIL}"
+  echo "Configured git user.email from GIT_USER_EMAIL"
 fi
 
-echo "Creating $GITCONFIG_PATH from environment variables"
-cat > "$GITCONFIG_PATH" <<EOF
-[user]
-    name = ${GIT_USER_NAME}
-    email = ${GIT_USER_EMAIL}
-EOF
+# Force GitHub HTTPS remotes to use SSH so mounted host keys work seamlessly
+git config --global --add url."git@github.com:".insteadOf "https://github.com/"
+git config --global --add url."git@github.com:".insteadOf "https://www.github.com/"
+echo "Ensured https://github.com remotes are rewritten to SSH"
 
+# Optional signing configuration
 if [ -n "${GIT_SIGNING_KEY:-}" ]; then
-  cat >> "$GITCONFIG_PATH" <<EOF
-[user]
-    signingkey = ${GIT_SIGNING_KEY}
-[commit]
-    gpgsign = true
-EOF
+  git config --global user.signingkey "${GIT_SIGNING_KEY}"
+  git config --global commit.gpgsign true
+  echo "Configured git signing from GIT_SIGNING_KEY"
 fi
-
-echo "Created $GITCONFIG_PATH"
 
 exit 0
